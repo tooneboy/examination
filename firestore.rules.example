@@ -1,0 +1,7 @@
+// เฉพาะโปรเจกต์สอบแยกใหม่เท่านั้น ห้ามแทนที่ Rules ของระบบเดิม
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  match /{path=**} { allow read, write: if false; }
+ }
+}

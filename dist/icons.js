@@ -1,0 +1,28 @@
+const paths={
+  next:'M5 12h14m-6-6 6 6-6 6',
+  book:'M12 5c-3-2-6-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1Zm0 0v15',
+  exam:'M9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M9 3h6v4H9zM8.5 14l2.5 2.5 5-5',
+  chart:'M3 3v16q0 2 2 2h16M8 16v-5m5 5V5m5 11V8',
+  guide:'M9 17h6m-6-4h6m-6-4h4M6 3h12q2 0 2 2v16H6a2 2 0 0 1-2-2V5q0-2 2-2Z',
+  cal:'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M7 3v4m10-4v4M3 10h18M8 14h1m3 0h1m3 0h.5M8 17h1m3 0h1',
+  check:'m5 12 4 4L19 6',ok:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM7.5 12l3 3 6-6',
+  time:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 6v6l4 2',
+  file:'M14 2H6q-2 0-2 2v16q0 2 2 2h12q2 0 2-2V8ZM14 2v6h6M8 12h8m-8 4h6',
+  award:'M18 9a6 6 0 1 1-12 0 6 6 0 0 1 12 0Zm-9 5-2 8 5-3 5 3-2-8',
+  trophy:'M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3q0 6 4 6m10-6h4q0 6-4 6m-5 3v5m-5 2h10m-8 0 1-2h4l1 2',
+  down:'m6 9 6 6 6-6', close:'m6 6 12 12M6 18 18 6',bell:'M18.5 10C18.5 1 5.5 1 5.5 10q0 4-2.5 6 0 1 1.5 1h15q1.5 0 1.5-1-2.5-2-2.5-6ZM10 21h4',
+  user:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21v-2a8 6 0 0 1 16 0v2',
+  play:'M5.5 5a2 2 0 0 1 3-1.7l12 7a2 2 0 0 1 0 3.4l-12 7a2 2 0 0 1-3-1.7z',
+  pencil:'m3 21 5-1L21 7q1-1 0-2l-2-2q-1-1-2 0L4 16zM14 6l4 4',
+  plus:'M12 5v14M5 12h14',exit:'M10 4H5q-2 0-2 2v12q0 2 2 2h5m6-13 5 5-5 5m-7-5h12',
+  flag:'M5 22V4c5-4 9 4 15 0v11c-6 4-10-4-15 0',
+  help:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Zm-13-3a3 3 0 1 1 5 2l-2 2v1m0 3v.2',
+  refresh:'M20 10A8.5 8.5 0 1 0 20 16M20 4v6h-6',download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
+  trash:'M3 6h18m-12 0V3h6v3m-10 0 1 15h12l1-15m-9 4v7m4-7v7',
+  info:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Zm-10-1v6m0-10v.2',
+  lock:'M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2ZM8 10V7a4 4 0 0 1 8 0v3m-4 4v3',
+  people:'M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM3 21v-2a7 5 0 0 1 14 0v2m0-17a4 4 0 0 1 0 8m2 3q3 0 3 6',
+  list:'M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1',
+  timer:'M20 14a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM10 2h4M12 6V2m6 6 2-2m-8 8 3-3'
+};
+function ico(k,size=20){return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'}
