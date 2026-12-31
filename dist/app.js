@@ -96,7 +96,7 @@ function empty(t){return '<section class="empty box">'+ico('book',34)+'<p>'+t+'<
 function lobby(){
  const admin=teacher();
  const list=exams.filter(e=>admin?(!!e.archived===archivedView&&(!roomFilter||e.rooms.includes(roomFilter))):filter==='all'||(filter==='todo'?!finished(e.id):finished(e.id)));
- const head=admin?'<div class="flex wraprow">'+groupSelect()+btn('archiveView',archivedView?'กลับรายวิชา':'คลังเก็บ','outline')+btn('new',ico('plus',18)+'เพิ่มรายวิชา','primary')+'</div>':'<div class="filters">'+[['all','ทั้งหมด'],['todo','ยังไม่ได้สอบ'],['done','สอบแล้ว']].map(([k,v])=>btn('filter',v,k===filter?'selected':'',k,'aria-pressed="'+(k===filter)+'"')).join('')+'</div>';
+ const head=admin?'<div class="flex wraprow">'+groupSelect()+(!demo&&exams.filter(e=>!e.count&&!e.open&&!e.archived&&e.revision===1).length>=8?btn('bank','นำเข้าข้อสอบ','secondary'):'')+btn('archiveView',archivedView?'กลับรายวิชา':'คลังเก็บ','outline')+btn('new',ico('plus',18)+'เพิ่มรายวิชา','primary')+'</div>':'<div class="filters">'+[['all','ทั้งหมด'],['todo','ยังไม่ได้สอบ'],['done','สอบแล้ว']].map(([k,v])=>btn('filter',v,k===filter?'selected':'',k,'aria-pressed="'+(k===filter)+'"')).join('')+'</div>';
  main.innerHTML='<section class="hero"><div class="sky"><span class="term">'+ico('cal',17)+esc(home.term)+(admin?btn('term',ico('pencil',16),'plain','','aria-label="แก้ไขภาคเรียน"'):'')+'</span><h1>'+(admin?'จัดการสอบปลายภาค':'ห้องสอบปลายภาค')+'</h1><div class="facts"><span>'+esc(admin?'ครูผู้สอน':who.room)+'</span><b></b><span>'+ico(admin?'people':'ok',19)+(admin?'ส่งแล้ว '+results.length+' ชุด':'สอบแล้ว '+countDone()+'/'+exams.length+' วิชา')+'</span></div></div></section>'+
  '<div class="sectionHead"><h2>'+(admin?(archivedView?'คลังเก็บ':'รายวิชา'):'รายวิชาของฉัน')+' ('+list.length+')</h2>'+head+'</div><div class="cards">'+(list.map(tile).join('')||empty('ไม่มีรายวิชาในรายการนี้'))+'</div>'
 }
@@ -268,6 +268,7 @@ async function action(a,id){
  case 'logout':await exitAccount();break;
  case 'reset':if(demo&&teacher())modal('คืนค่าเริ่มต้น','<p>ลบข้อมูลทดลองของทุกบัญชีในเบราว์เซอร์นี้หรือไม่</p><div class="actions">'+btn('close','ยกเลิก','outline')+btn('resetConfirm','คืนค่าเริ่มต้น','primary')+'</div>');break;
  case 'resetConfirm':if(teacher()&&demo){demoStore.reset();archivedView=false;roomFilter='';await refresh(true)}break;
+ case 'bank':if(teacher()&&!demo)modal('นำเข้าข้อสอบจากไฟล์ครู','<form id="bankForm" class="stack"><p>บันทึกเป็นฉบับร่าง 8 วิชา วิชาละ 40 ข้อ เฉพาะเมื่อยังไม่มีการแก้ไขรายวิชาตั้งต้นทั้ง 8 วิชา</p><label>ไฟล์ชุดสอบของครู (.json)<input name="bank" type="file" accept=".json,application/json" required></label><p id="accountError" class="danger" role="alert"></p><div class="actions">'+btn('close','ยกเลิก','outline')+'<button class="primary">นำเข้าแบบปิดสอบ</button></div></form>');break;
  case 'new':if(teacher()){draft={title:'',code:'',minutes:null,points:null,icon:8,rooms:roomFilter?[roomFilter]:[],questions:[]};go('create')}break;
  case 'edit':if(teacher()){
   draft=await api('paper',{id});go('create');
@@ -311,6 +312,13 @@ document.addEventListener('submit',ev=>{
   const data=Object.fromEntries(new FormData(form).entries());
   if(form.id==='login')return enter(data);
   if(!teacher())return;
+  if(form.id==='bankForm'&&!demo){
+   const file=data.bank;if(!file||file.size>2000000)throw Error('เลือกไฟล์ JSON ชุดสอบขนาดไม่เกิน 2 MB');
+   let bank;try{bank=JSON.parse((await file.text()).replace(/^\uFEFF/,''))}catch{throw Error('อ่านไฟล์ชุดสอบไม่ได้')}
+   if(bank?.format!=='exam-drafts-v1'||bank?.papers?.length!==8)throw Error('กรุณาเลือกไฟล์ข้อสอบรวม 8 วิชา');
+   const info=await api('importDrafts',{format:bank.format,papers:bank.papers});
+   closeDlg();dlg.innerHTML='';await refresh(true);toast('บันทึกฉบับร่าง '+info.count+' วิชา '+info.total+' ข้อแล้ว');return
+  }
   if(form.id==='editor'&&draft){
    const exam=readDraft(),open=submit?.value==='open';
    if(!exam.rooms.length)throw Error('เลือกกลุ่มที่มีสิทธิ์สอบอย่างน้อยหนึ่งกลุ่ม');
