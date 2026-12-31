@@ -13,3 +13,15 @@ firebase-debug*.log
 dist/local-config.js
 **/secrets/
 
+
+*Teacher-*.html
+**/*Bank-*.json
+**/teacher/
+**/private-bank/
+**/target.json
+**/installer.cjs
+**/installer.mjs
+**/.local-tools/
+*.tar.gz
+*.log
+
