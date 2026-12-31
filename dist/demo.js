@@ -116,6 +116,29 @@ async function seedCatalog(){
  })
 }
 async function manage(uid,act,p){
+ // Receive this upload only from a teacher. Never seed real papers from a public bundle.
+ if(act==='importDrafts'){
+  const templates=initialPapers();
+  valid(p.format==='exam-drafts-v1'&&Array.isArray(p.papers)&&p.papers.length===templates.length);
+  const items=templates.map(t=>{
+   const src=p.papers.find(x=>x?.code===t.code);
+   valid(src&&src.questions?.length===40);
+   const exam=validateExam({...t,minutes:src.minutes,points:src.points,questions:src.questions});
+   valid(new Set(exam.questions.map(q=>q.prompt)).size===40);
+   return {...t,...exam,open:false,revision:t.revision+1,createdBy:uid}
+  });
+  return db.runTransaction(async tx=>{
+   const [member,...snapshots]=await Promise.all([tx.get(users.doc(uid)),...items.map(e=>tx.get(papers.doc(e.id)))]);
+   const role=member.data();if(role?.role!=='teacher'||role.disabled)deny();
+   for(let i=0;i<items.length;i++){
+    const old=snapshots[i].data(),blank=templates[i];
+    if(!old||old.revision!==1||old.open||old.archived||old.questions?.length||old.code!==blank.code||old.title!==blank.title||JSON.stringify(old.rooms)!==JSON.stringify(blank.rooms))fail();
+   }
+   items.forEach((e,i)=>tx.set(papers.doc(e.id),{...e,created:snapshots[i].data().created}));
+   return {ok:true,count:items.length,total:items.reduce((n,e)=>n+e.questions.length,0)}
+  })
+ }
+
  if(act==='term'){
   valid(typeof p.term==='string'&&p.term.trim()&&p.term.length<=65);
   await root.set({term:p.term.trim()},{merge:true});return {ok:true}
