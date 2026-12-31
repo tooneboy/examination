@@ -92,3 +92,22 @@ test('access, deadline, server grade and no answer key',async()=>{
  store.get(member+'outside').disabled=true;await assert.rejects(call('outside','dashboard'),{code:'permission-denied'});
  Date.now=clock;
 });
+test('teacher-only bulk imports: invalid batches fail, pristine drafts stay closed, no overwrite',async()=>{
+ store.clear();
+ store.set(member+'instructor',{role:'teacher',name:'Instructor',room:'staff'});
+ store.set(member+'learner',{role:'student',name:'Learner',number:'1',room:require('../functions/catalog').GROUPS[0]});
+ const {initialPapers}=require('../functions/catalog'),blank=initialPapers();
+ const bank={format:'exam-drafts-v1',papers:blank.map(t=>({code:t.code,minutes:45,points:40,questions:Array.from({length:40},(_,k)=>({prompt:t.code+'-'+k,choices:['1','2','3','4'],correct:k%4}))}))};
+ const instructor=(a,p)=>call('instructor',a,p);
+ const d=await instructor('dashboard');assert.equal(d.exams.length,8);
+ await assert.rejects(call('learner','importDrafts',bank),{code:'permission-denied'});
+ const bad=structuredClone(bank);bad.papers[6].questions[37].choices[1]='1';
+ await assert.rejects(instructor('importDrafts',bad),{code:'invalid-argument'});
+ assert((await instructor('dashboard')).exams.every(e=>!e.open&&!e.count));
+ assert.equal((await instructor('importDrafts',bank)).total,320);
+ await assert.rejects(instructor('importDrafts',bank),{code:'failed-precondition'});
+ const d2=await instructor('dashboard');assert(d2.exams.every(e=>e.count===40&&!e.open&&e.revision===2&&e.points===40));
+ const learner=await call('learner','dashboard');assert.equal(learner.exams.length,2);
+ assert(!JSON.stringify(learner).includes('correct'));assert(!JSON.stringify(learner).includes('prompt'));
+ await assert.rejects(call('learner','start',{id:learner.exams[0].id}),{code:'failed-precondition'});
+});
